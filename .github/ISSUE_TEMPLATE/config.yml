@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ideas for events, content or the community
+    url: https://claudekl.com/ideas
+    about: Post and vote on ideas on the community board.
+  - name: Upcoming events
+    url: https://luma.com/claudecommunity
+    about: RSVP for Claude Community events on Luma.

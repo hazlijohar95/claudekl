@@ -10,33 +10,179 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BoardRouteImport } from './routes/_board'
+import { Route as BoardAccountRouteImport } from './routes/_board/account'
+import { Route as BoardWelcomeRouteImport } from './routes/_board/welcome'
+import { Route as BoardAdminIndexRouteImport } from './routes/_board/admin/index'
+import { Route as BoardAdminIdRouteImport } from './routes/_board/admin/$id'
+import { Route as BoardIdeasIndexRouteImport } from './routes/_board/ideas/index'
+import { Route as BoardIdeasIdRouteImport } from './routes/_board/ideas/$id'
+import { Route as BoardIdeasNewRouteImport } from './routes/_board/ideas/new'
+import { Route as BoardSigninIndexRouteImport } from './routes/_board/signin/index'
+import { Route as BoardSigninConfirmRouteImport } from './routes/_board/signin/confirm'
+import { Route as AuthGithubIndexRouteImport } from './routes/auth/github/index'
+import { Route as AuthGithubCallbackRouteImport } from './routes/auth/github/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BoardRoute = BoardRouteImport.update({
+  id: '/_board',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoardAccountRoute = BoardAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardWelcomeRoute = BoardWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardAdminIndexRoute = BoardAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardAdminIdRoute = BoardAdminIdRouteImport.update({
+  id: '/admin/$id',
+  path: '/admin/$id',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardIdeasIndexRoute = BoardIdeasIndexRouteImport.update({
+  id: '/ideas/',
+  path: '/ideas/',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardIdeasIdRoute = BoardIdeasIdRouteImport.update({
+  id: '/ideas/$id',
+  path: '/ideas/$id',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardIdeasNewRoute = BoardIdeasNewRouteImport.update({
+  id: '/ideas/new',
+  path: '/ideas/new',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardSigninIndexRoute = BoardSigninIndexRouteImport.update({
+  id: '/signin/',
+  path: '/signin/',
+  getParentRoute: () => BoardRoute,
+} as any)
+const BoardSigninConfirmRoute = BoardSigninConfirmRouteImport.update({
+  id: '/signin/confirm',
+  path: '/signin/confirm',
+  getParentRoute: () => BoardRoute,
+} as any)
+const AuthGithubIndexRoute = AuthGithubIndexRouteImport.update({
+  id: '/auth/github/',
+  path: '/auth/github/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthGithubCallbackRoute = AuthGithubCallbackRouteImport.update({
+  id: '/auth/github/callback',
+  path: '/auth/github/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof BoardAccountRoute
+  '/welcome': typeof BoardWelcomeRoute
+  '/admin/$id': typeof BoardAdminIdRoute
+  '/ideas/$id': typeof BoardIdeasIdRoute
+  '/ideas/new': typeof BoardIdeasNewRoute
+  '/signin/confirm': typeof BoardSigninConfirmRoute
+  '/auth/github/callback': typeof AuthGithubCallbackRoute
+  '/admin/': typeof BoardAdminIndexRoute
+  '/ideas/': typeof BoardIdeasIndexRoute
+  '/signin/': typeof BoardSigninIndexRoute
+  '/auth/github/': typeof AuthGithubIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof BoardAccountRoute
+  '/welcome': typeof BoardWelcomeRoute
+  '/admin/$id': typeof BoardAdminIdRoute
+  '/ideas/$id': typeof BoardIdeasIdRoute
+  '/ideas/new': typeof BoardIdeasNewRoute
+  '/signin/confirm': typeof BoardSigninConfirmRoute
+  '/auth/github/callback': typeof AuthGithubCallbackRoute
+  '/admin': typeof BoardAdminIndexRoute
+  '/ideas': typeof BoardIdeasIndexRoute
+  '/signin': typeof BoardSigninIndexRoute
+  '/auth/github': typeof AuthGithubIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_board': typeof BoardRouteWithChildren
+  '/_board/account': typeof BoardAccountRoute
+  '/_board/welcome': typeof BoardWelcomeRoute
+  '/_board/admin/$id': typeof BoardAdminIdRoute
+  '/_board/ideas/$id': typeof BoardIdeasIdRoute
+  '/_board/ideas/new': typeof BoardIdeasNewRoute
+  '/_board/signin/confirm': typeof BoardSigninConfirmRoute
+  '/auth/github/callback': typeof AuthGithubCallbackRoute
+  '/_board/admin/': typeof BoardAdminIndexRoute
+  '/_board/ideas/': typeof BoardIdeasIndexRoute
+  '/_board/signin/': typeof BoardSigninIndexRoute
+  '/auth/github/': typeof AuthGithubIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/welcome'
+    | '/admin/$id'
+    | '/ideas/$id'
+    | '/ideas/new'
+    | '/signin/confirm'
+    | '/auth/github/callback'
+    | '/admin/'
+    | '/ideas/'
+    | '/signin/'
+    | '/auth/github/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/account'
+    | '/welcome'
+    | '/admin/$id'
+    | '/ideas/$id'
+    | '/ideas/new'
+    | '/signin/confirm'
+    | '/auth/github/callback'
+    | '/admin'
+    | '/ideas'
+    | '/signin'
+    | '/auth/github'
+  id:
+    | '__root__'
+    | '/'
+    | '/_board'
+    | '/_board/account'
+    | '/_board/welcome'
+    | '/_board/admin/$id'
+    | '/_board/ideas/$id'
+    | '/_board/ideas/new'
+    | '/_board/signin/confirm'
+    | '/auth/github/callback'
+    | '/_board/admin/'
+    | '/_board/ideas/'
+    | '/_board/signin/'
+    | '/auth/github/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BoardRoute: typeof BoardRouteWithChildren
+  AuthGithubCallbackRoute: typeof AuthGithubCallbackRoute
+  AuthGithubIndexRoute: typeof AuthGithubIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,21 +194,135 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_board': {
+      id: '/_board'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof BoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_board/account': {
+      id: '/_board/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof BoardAccountRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/welcome': {
+      id: '/_board/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof BoardWelcomeRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/admin/': {
+      id: '/_board/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof BoardAdminIndexRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/admin/$id': {
+      id: '/_board/admin/$id'
+      path: '/admin/$id'
+      fullPath: '/admin/$id'
+      preLoaderRoute: typeof BoardAdminIdRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/ideas/': {
+      id: '/_board/ideas/'
+      path: '/ideas'
+      fullPath: '/ideas/'
+      preLoaderRoute: typeof BoardIdeasIndexRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/ideas/$id': {
+      id: '/_board/ideas/$id'
+      path: '/ideas/$id'
+      fullPath: '/ideas/$id'
+      preLoaderRoute: typeof BoardIdeasIdRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/ideas/new': {
+      id: '/_board/ideas/new'
+      path: '/ideas/new'
+      fullPath: '/ideas/new'
+      preLoaderRoute: typeof BoardIdeasNewRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/signin/': {
+      id: '/_board/signin/'
+      path: '/signin'
+      fullPath: '/signin/'
+      preLoaderRoute: typeof BoardSigninIndexRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/_board/signin/confirm': {
+      id: '/_board/signin/confirm'
+      path: '/signin/confirm'
+      fullPath: '/signin/confirm'
+      preLoaderRoute: typeof BoardSigninConfirmRouteImport
+      parentRoute: typeof BoardRoute
+    }
+    '/auth/github/': {
+      id: '/auth/github/'
+      path: '/auth/github'
+      fullPath: '/auth/github/'
+      preLoaderRoute: typeof AuthGithubIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/github/callback': {
+      id: '/auth/github/callback'
+      path: '/auth/github/callback'
+      fullPath: '/auth/github/callback'
+      preLoaderRoute: typeof AuthGithubCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface BoardRouteChildren {
+  BoardAccountRoute: typeof BoardAccountRoute
+  BoardWelcomeRoute: typeof BoardWelcomeRoute
+  BoardAdminIdRoute: typeof BoardAdminIdRoute
+  BoardIdeasIdRoute: typeof BoardIdeasIdRoute
+  BoardIdeasNewRoute: typeof BoardIdeasNewRoute
+  BoardSigninConfirmRoute: typeof BoardSigninConfirmRoute
+  BoardAdminIndexRoute: typeof BoardAdminIndexRoute
+  BoardIdeasIndexRoute: typeof BoardIdeasIndexRoute
+  BoardSigninIndexRoute: typeof BoardSigninIndexRoute
+}
+
+const BoardRouteChildren: BoardRouteChildren = {
+  BoardAccountRoute: BoardAccountRoute,
+  BoardWelcomeRoute: BoardWelcomeRoute,
+  BoardAdminIdRoute: BoardAdminIdRoute,
+  BoardIdeasIdRoute: BoardIdeasIdRoute,
+  BoardIdeasNewRoute: BoardIdeasNewRoute,
+  BoardSigninConfirmRoute: BoardSigninConfirmRoute,
+  BoardAdminIndexRoute: BoardAdminIndexRoute,
+  BoardIdeasIndexRoute: BoardIdeasIndexRoute,
+  BoardSigninIndexRoute: BoardSigninIndexRoute,
+}
+
+const BoardRouteWithChildren = BoardRoute._addFileChildren(BoardRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BoardRoute: BoardRouteWithChildren,
+  AuthGithubCallbackRoute: AuthGithubCallbackRoute,
+  AuthGithubIndexRoute: AuthGithubIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
