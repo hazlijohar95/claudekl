@@ -30,6 +30,12 @@ export const credits: Credits | null = {
   until: "2026-11-19T23:59:59+08:00",
 };
 
+/** The site's source. Issues, pull requests and the decisions on them are public. */
+export const repo = {
+  url: "https://github.com/hazlijohar95/claudekl",
+  contributing: "https://github.com/hazlijohar95/claudekl/blob/main/CONTRIBUTING.md",
+};
+
 /** Claude FM, the official Claude channel's music stream. */
 const claudeFmId = "tRsQsTMvPNg";
 export const claudeFm = { videoId: claudeFmId, url: `https://www.youtube.com/watch?v=${claudeFmId}` };

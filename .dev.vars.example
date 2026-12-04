@@ -1,0 +1,14 @@
+# Copy to .dev.vars (gitignored) for `npm run dev`.
+
+# Who may open /admin: a verified email, or a GitHub numeric id (never a username).
+# Find a numeric id at https://api.github.com/users/<login>.
+ADMINS=email:you@example.com
+
+# A GitHub OAuth app with callback http://localhost:3417/auth/github/callback.
+# Leave blank to try the board with email sign-in only.
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+
+# Cloudflare's Turnstile test keys: the widget always passes.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

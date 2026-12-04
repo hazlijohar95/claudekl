@@ -3,6 +3,8 @@ dist
 .wrangler
 .tanstack
 .dev.vars
+.secrets.env
+.cloudflare/
 
 # Ambassador kit (fonts, decks): keep out of the repo
 Claude Assets

@@ -1,10 +1,10 @@
 import { type FormEvent, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
-import { channels, coords, credits, programs } from "../site";
+import { channels, coords, credits, programs, repo } from "../site";
 import { play } from "../sound";
 
 type Entry = { id: number; input?: string; output: ReactNode };
 
-const SUGGESTIONS = ["/programs", "/join", "/where", "/landing", "/clawd", "/kancil", "/clear"] as const;
+const SUGGESTIONS = ["/programs", "/join", "/contribute", "/where", "/landing", "/clawd", "/kancil", "/clear"] as const;
 
 const KANCIL_ASCII = String.raw`
       (\ /)
@@ -48,6 +48,17 @@ function run(raw: string, { onKancil, onClawd, onLanding, onCredit }: Hooks & { 
         </div>
       ));
     }
+    case "contribute":
+      return (
+        <>
+          <div>
+            → <a href="/ideas">Share an idea</a> <span className="t-dim">events, content, anything. Everyone can vote.</span>
+          </div>
+          <div>
+            → <a href={repo.contributing}>Help build this site</a> <span className="t-dim">it's open source, first-timers welcome</span>
+          </div>
+        </>
+      );
     case "where":
       return (
         <>

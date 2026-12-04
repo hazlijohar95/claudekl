@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-type Tab = { id: string; label: string; icon: ReactNode };
+/** A tab scrolls to a section of this page, or opens another page. */
+type Tab = { label: string; icon: ReactNode } & ({ id: string; href?: undefined } | { id?: undefined; href: string });
 
 // Pixel icons on a 24px grid, drawn like the sound toggle's speaker.
 const TABS: readonly Tab[] = [
@@ -15,9 +16,9 @@ const TABS: readonly Tab[] = [
     icon: <path fillRule="evenodd" d="M2 4h20v16H2zM4 6v12h16V6zM6 9h2v2H6zm2 2h2v2H8zm-2 2h2v2H6zm6 1h6v2h-6z" />,
   },
   {
-    id: "stickers",
-    label: "Stickers",
-    icon: <path fillRule="evenodd" d="M3 3h18v12h-6v6H3zM5 5v14h8v-6h6V5zm10 10h2v2h-2zm2-2h2v2h-2zm-2 4h2v2h-2z" />,
+    href: "/ideas",
+    label: "Ideas",
+    icon: <path fillRule="evenodd" d="M8 2h8v2h2v2h2v8h-2v2h-2v2H8v-2H6v-2H4V6h2V4h2zm0 4v2H6v4h2v2h2v2h4v-2h2v-2h2V8h-2V6h-2V4h-4v2zM9 20h6v2H9z" />,
   },
   {
     id: "join",
@@ -31,9 +32,11 @@ const EVENTS_SLOT = 2;
 const slotOf = (i: number) => (i < EVENTS_SLOT ? i : i + 1);
 
 /**
- * Phone navigation, in the thumb zone: four section tabs around a raised
- * Events button. The ink block marks the section crossing the middle of the
- * screen and slides between tabs; none is marked over the hero.
+ * Phone navigation, in the thumb zone: three section tabs and the Ideas page
+ * around a raised Events button. Five slots is what fits a 390px screen, so
+ * the stickers section has no tab. The ink block marks the section crossing
+ * the middle of the screen and slides between tabs; none is marked over a
+ * section without one.
  */
 export function TabBar() {
   const [active, setActive] = useState<string | null>(null);
@@ -43,15 +46,14 @@ export function TabBar() {
   const unhold = useRef<() => void>(() => {});
 
   useEffect(() => {
-    const sections = [document.getElementById("hero"), ...TABS.map((t) => document.getElementById(t.id))].filter(
-      (el): el is HTMLElement => el !== null,
-    );
+    // Every section is watched, with or without a tab, so the marker lets go
+    // over the ones that have none (the hero, the stickers).
+    const sections = document.querySelectorAll("main section[id]");
     const io = new IntersectionObserver(
       (entries) => {
         if (held.current) return;
         for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          setActive(e.target.id === "hero" ? null : e.target.id);
+          if (e.isIntersecting) setActive(e.target.id);
         }
       },
       { rootMargin: "-50% 0px -50% 0px" },
@@ -72,13 +74,15 @@ export function TabBar() {
       />
       {TABS.map((t, i) => (
         <a
-          key={t.id}
-          href={`#${t.id}`}
+          key={t.label}
+          href={t.href ?? `#${t.id}`}
           className="tab"
           style={{ gridColumn: slotOf(i) + 1 }}
-          aria-current={t.id === active ? "location" : undefined}
+          aria-current={t.id && t.id === active ? "location" : undefined}
           data-sound="tap"
           onClick={() => {
+            // Only a section tab scrolls this page.
+            if (!t.id) return;
             unhold.current();
             held.current = true;
             setActive(t.id);

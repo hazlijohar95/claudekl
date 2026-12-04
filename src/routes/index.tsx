@@ -15,9 +15,12 @@ import { StickerRail } from "../components/StickerRail";
 import { Stickers } from "../components/Stickers";
 import { TabBar } from "../components/TabBar";
 import { Terminal } from "../components/Terminal";
-import { host, siteName, siteUrl } from "../site";
+import { host, repo, siteName, siteUrl } from "../site";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  head: () => ({ links: [{ rel: "canonical", href: siteUrl }] }),
+  component: Home,
+});
 
 /**
  * Numbers each [data-reveal] section's .rv parts in page order (--i, the
@@ -94,6 +97,9 @@ function Home() {
           </a>
           <a href="#stickers" data-sound="tap">
             Stickers
+          </a>
+          <a href="/ideas" data-sound="tap">
+            Ideas
           </a>
         </nav>
         <Clock />
@@ -198,6 +204,9 @@ function Home() {
             Claude Ambassador
           </a>
         </span>
+        <a href={repo.url} data-sound="tap">
+          Open source ↗
+        </a>
         <span>Claude is a trademark of Anthropic.</span>
         <SoundToggle />
       </footer>

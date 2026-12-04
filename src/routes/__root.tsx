@@ -40,7 +40,6 @@ export const Route = createRootRoute({
       { rel: "preload", href: heroFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/brand/logo/symbol-tile.svg", type: "image/svg+xml" },
-      { rel: "canonical", href: URL },
     ],
   }),
   shellComponent: RootDocument,
