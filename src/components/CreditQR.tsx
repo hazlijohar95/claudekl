@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { encode, QrCodeDataType } from "uqr";
 import { INK, IVORY } from "../brand";
-import { credits } from "../site";
+import { consoleUrl, credits } from "../site";
 import { play } from "../sound";
 
 // Modules of clear space around the code, the minimum the QR spec asks for.
@@ -66,12 +66,14 @@ function QrSvg({ text }: { text: string }) {
 }
 
 /**
- * Full-screen credits card for the room: a big QR to scan from the projector,
- * and the three things people get wrong when claiming. Loaded only when
- * /credit runs, so the encoder stays out of the first load.
+ * Full-screen credits card. In the room it's a big QR on the projector; on a
+ * phone or laptop (claudekl.com/#credit) the QR steps aside for buttons. The
+ * steps run in the order people need them: the Org ID first, since the claim
+ * page asks for it, then the claim, then what to expect.
  */
 export default function CreditQR({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -80,10 +82,26 @@ export default function CreditQR({ open, onClose }: { open: boolean; onClose: ()
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(t);
+  }, [copied]);
+
   if (!credits) return null;
+  const { url, amount, event } = credits;
   const close = () => {
     play("tap");
     onClose();
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      play("tap");
+      setCopied(true);
+    } catch {
+      // No clipboard (insecure context, denied): the link is still one tap away.
+    }
   };
 
   return (
@@ -99,36 +117,75 @@ export default function CreditQR({ open, onClose }: { open: boolean; onClose: ()
       <div className="credit-panel">
         <div className="credit-top">
           <span className="events-dot" aria-hidden="true" />
-          <span className="credit-event">{credits.event}</span>
+          <span className="credit-event">{event}</span>
           <button type="button" className="events-close" aria-label="Close credits" onClick={close} autoFocus>
             ✕
           </button>
         </div>
         <div className="credit-body">
-          <a href={credits.url} target="_blank" rel="noopener" className="credit-code" aria-label="Open the credits link">
-            <QrSvg text={credits.url} />
-          </a>
+          <div className="credit-scan">
+            <a href={url} target="_blank" rel="noopener" className="credit-code" aria-label="Open the claim page">
+              <QrSvg text={url} />
+            </a>
+            <span className="credit-scan-hint">Scan to claim</span>
+          </div>
           <div className="credit-copy">
             <h2 id="credit-title">
-              {credits.amount} in Claude <em>API credits.</em>
+              {amount} in Claude <em>API credits.</em>
             </h2>
+            <p className="credit-lede">For every participant, to keep exploring and building after today.</p>
             <ol className="credit-steps">
               <li>
-                <span>Scan with your phone camera.</span>
+                <div>
+                  <b>Copy your Organization ID.</b>
+                  <span>
+                    In the{" "}
+                    <a href={consoleUrl} target="_blank" rel="noopener">
+                      Claude Console
+                    </a>
+                    , under Settings → Organization.
+                  </span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <b>Paste it on the claim page.</b>
+                  <span className="credit-actions">
+                    <a href={url} target="_blank" rel="noopener" className="btn btn-ink credit-claim" data-sound="tap">
+                      Claim credits <span aria-hidden="true">↗</span>
+                    </a>
+                    <button type="button" className="btn credit-link" onClick={copy}>
+                      {copied ? "Copied ✓" : "Copy link"}
+                    </button>
+                  </span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <b>That's it.</b>
+                  <span>Credits land within a couple of minutes. Note the expiry date on the claim page.</span>
+                </div>
+              </li>
+            </ol>
+            <ul className="credit-rules" aria-label="Before you claim">
+              <li>
+                <span>For API usage only, not Claude.ai plans or usage.</span>
               </li>
               <li>
                 <span>
-                  Paste your <b>organization ID</b> from console.anthropic.com. Not your Claude.ai ID: it gets rejected.
+                  Your <b>Org ID</b>, not your Claude.ai UUID. That one gets rejected.
                 </span>
               </li>
               <li>
-                <span>One claim each. Credits land within a few minutes.</span>
+                <span>One claim per person.</span>
               </li>
-            </ol>
-            <p className="credit-note">For the Claude API only, not Claude.ai.</p>
+            </ul>
           </div>
         </div>
       </div>
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Link copied" : ""}
+      </span>
     </dialog>
   );
 }

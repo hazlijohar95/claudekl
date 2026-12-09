@@ -6,14 +6,14 @@ type Tab = { label: string; icon: ReactNode } & ({ id: string; href?: undefined 
 // Pixel icons on a 24px grid, drawn like the sound toggle's speaker.
 const TABS: readonly Tab[] = [
   {
-    id: "programs",
-    label: "Programs",
-    icon: <path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" />,
-  },
-  {
     id: "terminal",
     label: "Shell",
     icon: <path fillRule="evenodd" d="M2 4h20v16H2zM4 6v12h16V6zM6 9h2v2H6zm2 2h2v2H8zm-2 2h2v2H6zm6 1h6v2h-6z" />,
+  },
+  {
+    id: "programs",
+    label: "Programs",
+    icon: <path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" />,
   },
   {
     href: "/ideas",

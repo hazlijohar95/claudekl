@@ -207,7 +207,16 @@ em {
   height: calc(var(--bar-h) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) var(--gutter) 0;
   background: var(--ivory);
-  border-bottom: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--ink);  transition: translate 240ms var(--ease-out);
+}
+/* Scrolling down hides it (useAutoHideBar); the border goes with it. */
+.bar[data-hidden] {
+  translate: 0 calc(-100% - var(--line));
+}
+/* The bar comes and goes, so anchors and snapped sections land flush with
+   the top of the screen instead of under a gap the bar may not fill. */
+:root:has(.bar) {
+  scroll-padding-top: 0;
 }
 .logo {
   display: block;
@@ -569,9 +578,21 @@ em {
   gap: clamp(24px, 4vw, 56px);
   padding: clamp(20px, 4vw, 48px);
 }
+.credit-scan {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.credit-scan-hint {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--track-wide);
+}
 .credit-code {
   display: block;
-  width: min(62svh, 46vw);
+  width: min(54svh, 40vw);
   border: var(--line) solid var(--ink);
   box-shadow: var(--shadow);
 }
@@ -582,27 +603,33 @@ em {
 }
 .credit-copy h2 {
   font-family: var(--serif);
-  font-size: clamp(36px, 4.6vw, 64px);
+  font-size: clamp(34px, 4.2vw, 60px);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 .credit-copy em {
   color: var(--clay-deep);
 }
+.credit-lede {
+  margin: 12px 0 0;
+  max-width: 40ch;
+  font-size: clamp(16px, 1.4vw, 19px);
+  color: var(--mute);
+}
 .credit-steps {
   display: grid;
-  gap: 14px;
+  gap: 18px;
   margin: clamp(20px, 3svh, 32px) 0 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
-  font-size: clamp(16px, 1.5vw, 20px);
+  font-size: clamp(16px, 1.4vw, 19px);
   line-height: 1.4;
 }
 .credit-steps li {
   display: grid;
   grid-template-columns: 32px 1fr;
-  gap: 12px;
+  gap: 14px;
   counter-increment: step;
 }
 .credit-steps li::before {
@@ -617,22 +644,72 @@ em {
   font-size: 14px;
   font-weight: 700;
 }
-.credit-note {
-  margin: 20px 0 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: var(--track);
+.credit-steps li > div {
+  display: grid;
+  gap: 2px;
+  padding-top: 3px;
+}
+.credit-steps li span {
   color: var(--mute);
 }
-/* Phones and portrait screens: the code on top, full width. */
-@media (max-width: 760px), (orientation: portrait) {
+.credit-steps a:not(.btn) {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--clay);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.credit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 10px;
+}
+.credit-actions .btn {
+  font-size: 15px;
+}
+.credit-link {
+  min-width: 9.5em;
+  justify-content: center;
+}
+/* The fine print, as one ruled block: what trips people up, in three lines. */
+.credit-rules {
+  display: grid;
+  gap: 6px;
+  margin: clamp(20px, 3svh, 28px) 0 0;
+  padding: 14px 16px;
+  border: var(--line-thin) solid var(--ink);
+  background: var(--cream);
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.credit-rules li {
+  display: grid;
+  grid-template-columns: 1.4em 1fr;
+}
+.credit-rules li::before {
+  content: "!";
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--clay-deep);
+}
+/* Portrait screens: the code on top. */
+@media (orientation: portrait) {
   .credit-body {
     grid-template-columns: 1fr;
   }
   .credit-code {
-    width: min(100%, 52svh);
-    justify-self: center;
+    width: min(100%, 48svh);
+  }
+}
+/* Phones: you can't scan the screen you're holding, so the buttons lead. */
+@media (max-width: 760px) {
+  .credit-scan {
+    display: none;
+  }
+  .credit-body {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1259,8 +1336,18 @@ em {
 }
 .term-stage {
   position: relative;
-  max-width: 980px;
   margin-top: 72px;
+}
+/* No heading: the terminal is the section, sized to the screen. The 72px
+   above it is Clawd's perch. */
+.section-term {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+}
+.section-term .term-body {
+  height: clamp(16lh, calc(100svh - 72px - 2 * clamp(48px, 8vw, 110px) - 48px), 40lh);
 }
 .clawd-track-term {
   left: 12px;
@@ -1451,23 +1538,44 @@ em {
   }
 }
 
-/* ---------- terminal ---------- */
+/* ---------- terminal ----------
+   A character grid: one font size, one line height, and every gap inside the
+   window is a whole number of lines (lh) or cells (ch), so it reads as a TUI
+   rather than a web form. */
 
 .term {
+  --tui-rule: #4a4843;
+  container-type: inline-size;
   border: var(--line) solid var(--ivory);
   box-shadow: 10px 10px 0 var(--clay);
   background: var(--ink-raised);
+  color: var(--ivory);
   font-family: var(--mono);
-  font-size: clamp(14px, 1.5vw, 16px);
+  font-size: clamp(13px, 1.35vw, 15px);
+  line-height: 1.4;
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
 }
 .term-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 14px;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-bottom: var(--line) solid var(--ivory);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--dim);
+}
+/* Mirror the dots' width on the right so the title sits dead centre. */
+.term-bar::after {
+  content: "";
+  width: 48px;
+}
+.term-title {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .term-dots {
   display: flex;
@@ -1482,60 +1590,244 @@ em {
   background: var(--clay);
 }
 .term-body {
-  height: clamp(280px, 40svh, 380px);
+  height: clamp(16lh, 44svh, 22lh);
   overflow-y: auto;
-  padding: 18px;
+  padding: 1lh 2ch;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   overscroll-behavior: contain;
   cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tui-rule) transparent;
 }
-.term-entry + .term-entry {
-  margin-top: 12px;
-}
-.term-out {
-  margin-top: 4px;
-}
-.term-out pre {
+.term pre {
   margin: 0;
   font: inherit;
 }
-.term-welcome {
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  padding: 12px 18px;
-  border: var(--line-thin) solid var(--clay);
-  white-space: normal;
+.term b {
+  font-weight: 700;
 }
-.term-welcome pre {
-  margin: 0;
-  font-family: Menlo, "JetBrains Mono Variable", ui-monospace, monospace;
-  line-height: 1.15;
+/* zsh lines stack tight; Claude Code puts a blank line around each turn. */
+.term-log > .tui-turn,
+.term-log > .tui-block,
+.term-log > .tui-block + * {
+  margin-top: 1lh;
 }
-.term-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 4px 12px;
-}
+
+/* zsh: the prompt and the input share one line. */
 .term-input {
   display: flex;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 1ch;
 }
-.term-input input {
+.term input {
   flex: 1;
   min-width: 0;
+  height: 1lh;
+  padding: 0;
   border: 0;
+  border-radius: 0;
   background: none;
   color: var(--ivory);
   font: inherit;
-  font-size: max(16px, 1em);
   caret-color: var(--clay);
   outline: none;
 }
-.term-input input::placeholder {
+/* iOS zooms into any input under 16px; this one alone gets the floor. */
+@media (pointer: coarse) {
+  .term input {
+    font-size: max(16px, 1em);
+  }
+}
+/* The block cursor: the input and a mirror of its text share one grid cell,
+   and a one-cell block follows the mirrored text. */
+.tui-line {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.tui-line > * {
+  grid-area: 1 / 1;
+}
+.tui-mirror {
+  overflow: hidden;
+  color: transparent;
+  white-space: pre;
+  pointer-events: none;
+}
+.tui-caret {
+  display: none;
+  width: 1ch;
+  height: 1lh;
+  vertical-align: top;
+  box-shadow: inset 0 0 0 1px var(--ivory);
+}
+.tui-line[data-block] input {
+  caret-color: transparent;
+}
+.tui-line[data-block] .tui-caret {
+  display: inline-block;
+}
+/* Focused, it fills and inverts the cell it covers, placeholder included. */
+.tui-line[data-block]:focus-within .tui-caret {
+  background: var(--ivory);
+  mix-blend-mode: difference;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tui-line[data-block]:focus-within .tui-caret {
+    animation: tui-blink 1.1s steps(1) infinite;
+  }
+}
+@keyframes tui-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.term input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.term-out {
+  white-space: pre-wrap;
+}
+
+/* Claude Code: a two-cell gutter carries >, ●, ⎿ and the spinner. */
+.tui-row,
+.tui-user,
+.tui-spinner,
+.tui-prompt {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+}
+/* "  ⎿  " is five cells: indent, elbow, gap. */
+.tui-result {
+  grid-template-columns: 5ch minmax(0, 1fr);
+}
+.tui-elbow {
+  padding-left: 2ch;
   color: var(--dim);
 }
+.tui-user {
+  color: var(--dim);
+}
+/* Two text columns that wrap inside themselves; narrow, they stack. */
+.tui-table {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 2ch;
+}
+.tui-table > div {
+  display: contents;
+}
+@container (max-width: 480px) {
+  .tui-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tui-table > div > :last-child {
+    padding-left: 3ch;
+  }
+}
+
+.tui-welcome {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  max-width: 76ch;
+  margin-top: 0.5lh;
+  border: 1px solid var(--clay);
+  border-radius: 6px;
+  white-space: normal;
+}
+.tui-legend {
+  position: absolute;
+  top: -0.5lh;
+  left: 2ch;
+  padding: 0 1ch;
+  background: var(--ink-raised);
+  color: var(--clay);
+}
+.tui-welcome-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 1lh 2ch;
+  text-align: center;
+}
+.tui-clawd {
+  margin: 1lh 0 !important;
+  font-family: Menlo, "JetBrains Mono Variable", ui-monospace, monospace !important;
+  line-height: 1.15 !important;
+}
+.tui-welcome-side {
+  padding: 1lh 2ch;
+  border-left: 1px solid var(--clay);
+}
+.tui-welcome hr {
+  height: 0;
+  margin: 0.5lh 0;
+  border: 0;
+  border-top: 1px solid var(--clay);
+}
+@container (max-width: 560px) {
+  .tui-welcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tui-welcome-side {
+    border-top: 1px solid var(--clay);
+    border-left: 0;
+  }
+}
+
+.tui-prompt-wrap {
+  margin-top: 1lh;
+}
+.tui-spinner {
+  margin-bottom: 1lh;
+}
+.tui-prompt {
+  border-block: 1px solid var(--tui-rule);
+}
+.tui-prompt > .tui-gutter {
+  color: var(--ivory);
+}
+.tui-footer,
+.tui-shortcuts,
+.tui-menu {
+  padding-left: 2ch;
+}
+.tui-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18ch, 1fr));
+}
+.tui-footer-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tui-footer-btn:hover {
+    color: var(--ivory);
+  }
+}
+.tui-menu button {
+  display: grid;
+  grid-template-columns: 16ch minmax(0, 1fr);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tui-menu button[aria-selected="true"] {
+  color: var(--clay);
+}
+
 .t-clay {
   color: var(--clay);
 }
@@ -1544,6 +1836,7 @@ em {
 }
 .term a {
   color: var(--clay);
+  text-underline-offset: 3px;
 }
 .t-link {
   padding: 0;
@@ -1554,39 +1847,6 @@ em {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-.term-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 14px;
-  border-top: var(--line) solid var(--ivory);
-}
-.term-chips button {
-  padding: 6px 10px;
-  border: var(--line-thin) solid var(--ivory);
-  background: none;
-  color: var(--ivory);
-  font-family: var(--mono);
-  font-size: 13px;
-  cursor: pointer;
-  transition:
-    background-color 100ms,
-    color 100ms,
-    border-color 100ms,
-    scale 150ms ease-out;
-}
-@media (hover: hover) and (pointer: fine) {
-  .term-chips button:hover {
-    background: var(--clay);
-    color: var(--ink);
-    border-color: var(--clay);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .term-chips button:active {
-    scale: 0.96;
-  }
 }
 
 /* ---------- stickers ---------- */
@@ -2522,30 +2782,13 @@ em {
     scale: 1;
   }
 
-  /* ---- terminal: suggestions on one swipeable line ---- */
-  .term-body {
-    height: clamp(220px, 34svh, 320px);
+  /* ---- terminal: the screen above the tab bar ---- */
+  .section-term {
+    min-height: calc(100svh - var(--tab-h));
   }
-  .term-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    /* The row runs off the edge: fade it so the cut reads as "swipe for more". */
-    padding-right: 40px;
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-  }
-  .term-chips::-webkit-scrollbar {
-    display: none;
-  }
-  .term-chips button {
-    flex: none;
-    padding: 9px 12px;
-  }
-  .term-chips button:active {
-    background: var(--clay);
-    color: var(--ink);
-    border-color: var(--clay);
+  .section-term .term-body {
+    height: clamp(14lh, calc(100svh - var(--tab-h) - 72px - 2 * 48px - 48px), 36lh);
+    padding-inline: 1ch;
   }
 
   /* ---- join: channels as a 2×2 grid of tiles ---- */
@@ -2634,14 +2877,14 @@ em {
     scroll-snap-align: end;
   }
   .section {
-    min-height: calc(100svh - var(--bar-h));
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding-block: clamp(32px, 6svh, 80px);
   }
-  .term-body {
-    height: clamp(220px, calc(100svh - var(--bar-h) - 480px), 380px);
+  .section-term .term-body {
+    height: clamp(16lh, calc(100svh - 72px - 2 * clamp(32px, 6svh, 80px) - 48px), 40lh);
   }
   .stickers-board {
     height: clamp(320px, calc(100svh - var(--bar-h) - 344px), 720px);

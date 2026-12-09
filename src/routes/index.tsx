@@ -72,9 +72,45 @@ function usePauseOffscreen() {
   }, []);
 }
 
+/**
+ * Slides the header away while the page scrolls down and brings it back on
+ * the way up, so a section can have the whole screen. Near the top, or while
+ * focus is inside the header, it always shows.
+ */
+function useAutoHideBar() {
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>(".bar");
+    if (!bar) return;
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - last;
+      // Ignore jitter (iOS bounce, sub-pixel snaps); act on a real move.
+      if (Math.abs(delta) < 8) return;
+      const hide = delta > 0 && y > bar.offsetHeight && !bar.contains(document.activeElement);
+      bar.toggleAttribute("data-hidden", hide);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onFocus = () => bar.removeAttribute("data-hidden");
+    window.addEventListener("scroll", onScroll, { passive: true });
+    bar.addEventListener("focusin", onFocus);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      bar.removeEventListener("focusin", onFocus);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+}
+
 function Home() {
   useSectionReveals();
   usePauseOffscreen();
+  useAutoHideBar();
   const [poke, setPoke] = useState(0);
   const [clawdDance, setClawdDance] = useState(0);
   const [landing, setLanding] = useState(0);
@@ -89,11 +125,11 @@ function Home() {
           <img src="/brand/logo/lockup.svg" alt="" width="640" height="120" fetchPriority="high" />
         </a>
         <nav aria-label="Sections">
-          <a href="#programs" data-sound="tap">
-            Programs
-          </a>
           <a href="#terminal" data-sound="tap">
             Terminal
+          </a>
+          <a href="#programs" data-sound="tap">
+            Programs
           </a>
           <a href="#stickers" data-sound="tap">
             Stickers
@@ -137,6 +173,20 @@ function Home() {
           </section>
         </div>
 
+        <section id="terminal" className="section section-ink section-term" aria-labelledby="terminal-title" data-reveal>
+          <h2 id="terminal-title" className="sr-only">
+            Terminal
+          </h2>
+          <div className="term-stage">
+            <Clawd className="clawd-track-term rv rv-drop" dance={clawdDance} />
+            <Terminal
+              onKancil={() => setPoke((p) => p + 1)}
+              onClawd={() => setClawdDance((p) => p + 1)}
+              onLanding={() => setLanding((p) => p + 1)}
+            />
+          </div>
+        </section>
+
         <section id="programs" className="section" aria-labelledby="programs-title" data-reveal>
           <div className="section-head">
             <h2 id="programs-title" className="rv">
@@ -147,25 +197,6 @@ function Home() {
             </span>
           </div>
           <Programs />
-        </section>
-
-        <section id="terminal" className="section section-ink" aria-labelledby="terminal-title" data-reveal>
-          <div className="section-head">
-            <h2 id="terminal-title" className="rv">
-              Say <em>hi</em>, in shell.
-            </h2>
-            <span className="hint rv">
-              Try /clawd
-            </span>
-          </div>
-          <div className="term-stage">
-            <Clawd className="clawd-track-term rv rv-drop" dance={clawdDance} />
-            <Terminal
-              onKancil={() => setPoke((p) => p + 1)}
-              onClawd={() => setClawdDance((p) => p + 1)}
-              onLanding={() => setLanding((p) => p + 1)}
-            />
-          </div>
         </section>
 
         <section id="stickers" className="section section-clay" aria-labelledby="stickers-title" data-reveal>

@@ -24,11 +24,19 @@ type Credits = {
  * command. Set to null between events.
  */
 export const credits: Credits | null = {
-  event: "Claude for Marketing Workshop",
-  amount: "$50",
-  url: "https://platform.claude.com/offers/a4773796-2d60-4d22-bc0f-01824399e4ad",
-  until: "2026-11-19T23:59:59+08:00",
+  event: "Claude Community KL Workshop",
+  amount: "US$50",
+  url: "https://platform.claude.com/offers/df77f9a8-9dac-43f3-80a1-7d6c7cc61b61",
+  until: "2026-12-10T23:59:59+08:00",
 };
+
+/** Whether a credits offer is running right now. */
+export function creditsLive(now = Date.now()): boolean {
+  return credits !== null && now <= Date.parse(credits.until);
+}
+
+/** Where people find the Organization ID the claim page asks for. */
+export const consoleUrl = "https://console.anthropic.com";
 
 /** The site's source. Issues, pull requests and the decisions on them are public. */
 export const repo = {
