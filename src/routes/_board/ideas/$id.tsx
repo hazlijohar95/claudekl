@@ -71,7 +71,9 @@ function IdeaView() {
 
       {!merged && (
         <>
-          <JoinBar id={idea.id} joins={idea.joins} joined={mine?.joined ?? false} open={!happened} signedIn={mine !== null} />
+          {(!happened || idea.joins > 0) && (
+            <JoinBar id={idea.id} joins={idea.joins} joined={mine?.joined ?? false} open={!happened} signedIn={mine !== null} />
+          )}
           {happened ? <FeedbackSection id={idea.id} mine={mine} /> : <HelpSection id={idea.id} counts={help} mine={mine} />}
         </>
       )}
@@ -88,7 +90,7 @@ function IdeaView() {
             </li>
           ))}
         </ol>
-        {merged ? null : mine ? <CommentForm id={idea.id} /> : <SignInLink className="btn">Sign in to comment</SignInLink>}
+        {merged ? null : mine ? <CommentForm id={idea.id} /> : <SignInLink className="btn btn-sm">Sign in to comment</SignInLink>}
       </section>
 
       {viewer?.isAdmin && (
@@ -121,10 +123,16 @@ function StatusBanner({ state }: { state: StatusData }) {
         <div>
           <strong>This happened.</strong> {formatEventDate(state.eventDate)}
         </div>
-        {state.recapUrl && (
+        {state.recapUrl ? (
           <a className="btn btn-sm" href={state.recapUrl} target="_blank" rel="noopener">
             See the recap <span aria-hidden="true">→</span>
           </a>
+        ) : (
+          state.eventUrl && (
+            <a className="btn btn-sm" href={state.eventUrl} target="_blank" rel="noopener">
+              Event page <span aria-hidden="true">→</span>
+            </a>
+          )
         )}
       </section>
     );

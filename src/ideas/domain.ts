@@ -236,6 +236,12 @@ const EVENT_DAY = new Intl.DateTimeFormat("en-MY", { weekday: "short", day: "num
 export const formatDay = (ms: number) => DAY.format(ms);
 /** An event date (YYYY-MM-DD) with its weekday. */
 export const formatEventDate = (ymd: string) => EVENT_DAY.format(Date.parse(`${ymd}T00:00:00Z`));
+const MONTH = new Intl.DateTimeFormat("en-MY", { month: "short", timeZone: "UTC" });
+/** An event date (YYYY-MM-DD) split for a calendar tile. */
+export function eventDateParts(ymd: string): { day: number; month: string; year: string } {
+  const at = Date.parse(`${ymd}T00:00:00Z`);
+  return { day: new Date(at).getUTCDate(), month: MONTH.format(at), year: ymd.slice(0, 4) };
+}
 export const DELETED_MEMBER = "Deleted member";
 
 /**

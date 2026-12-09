@@ -2982,7 +2982,7 @@ body:has(.board) {
   translate: 4px 4px;
   box-shadow: 0 0 0 var(--ink);
 }
-.idea-joins {
+.idea-tile {
   display: grid;
   place-content: center;
   gap: 4px;
@@ -2995,7 +2995,7 @@ body:has(.board) {
   text-transform: uppercase;
   letter-spacing: var(--track);
 }
-.idea-joins strong,
+.idea-tile strong,
 .join-count strong {
   font-family: var(--serif);
   font-size: 38px;
@@ -3053,11 +3053,18 @@ body:has(.board) {
   border-style: dashed;
 }
 .board-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
   padding: 40px 20px;
   border: var(--line-thin) dashed var(--ink);
   font-family: var(--mono);
   font-size: 14px;
   text-align: center;
+}
+.board-empty a {
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 
 /* ---- forms ---- */

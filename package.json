@@ -7,7 +7,8 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy --secrets-file .secrets.env",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed": "cf d1 raw 0c752f00-f881-44a0-8bc1-6766c643196a --local --sql=\"$(cat scripts/seed-past-events.sql)\""
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

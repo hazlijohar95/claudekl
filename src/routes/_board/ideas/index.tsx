@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_board/ideas/")({
 });
 
 const EMPTY: Record<BoardView, string> = {
-  open: "No ideas here yet. Yours could be the first.",
+  open: "No open ideas yet. Yours could be the first.",
   planned: "Nothing is planned yet. Join an idea to help it get there.",
   done: "Nothing has happened yet.",
   not_now: "Nothing here.",
@@ -53,6 +53,7 @@ function Board() {
             to="/ideas"
             search={{ view: key === "open" ? undefined : key, category }}
             aria-current={key === view ? "page" : undefined}
+            activeOptions={{ explicitUndefined: true }}
             resetScroll={false}
           >
             {BOARD_VIEWS[key].label}
@@ -60,7 +61,13 @@ function Board() {
         ))}
       </nav>
       <nav className="board-chips" aria-label="Category">
-        <Link to="/ideas" search={{ view: view === "open" ? undefined : view }} aria-current={category ? undefined : "page"} resetScroll={false}>
+        <Link
+          to="/ideas"
+          search={{ view: view === "open" ? undefined : view }}
+          aria-current={category ? undefined : "page"}
+          activeOptions={{ explicitUndefined: true }}
+          resetScroll={false}
+        >
           All
         </Link>
         {CATEGORY_KEYS.map((key) => (
@@ -69,6 +76,7 @@ function Board() {
             to="/ideas"
             search={{ view: view === "open" ? undefined : view, category: key }}
             aria-current={key === category ? "page" : undefined}
+            activeOptions={{ explicitUndefined: true }}
             resetScroll={false}
           >
             {CATEGORIES[key].label}
@@ -83,7 +91,14 @@ function Board() {
           ))}
         </ul>
       ) : (
-        <p className="board-empty">{EMPTY[view]}</p>
+        <p className="board-empty">
+          {EMPTY[view]}
+          {view === "open" && !category && (
+            <Link to="/ideas" search={{ view: "done" }}>
+              See what already happened <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </p>
       )}
     </>
   );
