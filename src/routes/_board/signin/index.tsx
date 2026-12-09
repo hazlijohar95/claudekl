@@ -27,7 +27,6 @@ function SignIn() {
   const { turnstileSiteKey, github } = Route.useLoaderData();
   const search = Route.useSearch();
   const next = parseNext(search.next);
-  const [email, setEmail] = useState("");
   const [turnstile, setTurnstile] = useState<string | null>(null);
   // A Turnstile token works once, so each attempt gets a fresh widget.
   const [attempt, setAttempt] = useState(0);
@@ -42,7 +41,7 @@ function SignIn() {
       }
       return result;
     },
-    () => setSentTo(email),
+    (_, data) => setSentTo(data.email),
   );
 
   if (sentTo) {
@@ -75,15 +74,16 @@ function SignIn() {
         className="board-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (turnstile) void send.run({ email, turnstile, next });
+          // Read from the field, not state: anything typed before the page hydrated is kept.
+          const email = new FormData(e.currentTarget).get("email");
+          if (turnstile && typeof email === "string") void send.run({ email, turnstile, next });
         }}
       >
         <label className="field">
           <span className="field-label">Your email</span>
           <input
             type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            name="email"
             maxLength={LIMITS.email}
             required
             autoComplete="email"

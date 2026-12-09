@@ -7,7 +7,7 @@ import type { Result } from "../../ideas/domain";
  * keeps the message when it's refused, and when it worked runs `after`, then
  * reloads the data of whichever page is showing.
  */
-export function useAction<Arg, Value>(action: (arg: Arg) => Promise<Result<Value>>, after?: (value: Value) => void | Promise<void>) {
+export function useAction<Arg, Value>(action: (arg: Arg) => Promise<Result<Value>>, after?: (value: Value, arg: Arg) => void | Promise<void>) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function useAction<Arg, Value>(action: (arg: Arg) => Promise<Result<Value
         setError(result.error);
         return;
       }
-      await after?.(result.value);
+      await after?.(result.value, arg);
       await router.invalidate();
     } catch {
       setError("Something went wrong. Check your connection and try again.");

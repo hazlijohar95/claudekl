@@ -63,7 +63,7 @@ function Board() {
       <nav className="board-chips" aria-label="Category">
         <Link
           to="/ideas"
-          search={{ view: view === "open" ? undefined : view }}
+          search={{ view: view === "open" ? undefined : view, category: undefined }}
           aria-current={category ? undefined : "page"}
           activeOptions={{ explicitUndefined: true }}
           resetScroll={false}

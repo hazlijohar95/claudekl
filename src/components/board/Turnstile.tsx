@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 type TurnstileApi = {
-  render(el: HTMLElement, options: { sitekey: string; callback: (token: string) => void; "expired-callback": () => void }): string;
+  render(
+    el: HTMLElement,
+    options: { sitekey: string; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => void },
+  ): string;
   remove(widget: string): void;
 };
 
@@ -46,7 +49,18 @@ export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (tok
     loadTurnstile().then(
       (api) => {
         if (gone || !box.current) return;
-        widget = api.render(box.current, { sitekey: siteKey, callback: onToken, "expired-callback": () => onToken(null) });
+        widget = api.render(box.current, {
+          sitekey: siteKey,
+          callback: (token) => {
+            setBlocked(false);
+            onToken(token);
+          },
+          "expired-callback": () => onToken(null),
+          "error-callback": () => {
+            onToken(null);
+            setBlocked(true);
+          },
+        });
       },
       () => {
         if (!gone) setBlocked(true);
@@ -63,7 +77,7 @@ export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (tok
       <div ref={box} className="turnstile" />
       {blocked && (
         <p className="form-error" role="alert">
-          The human check didn't load. Turn off any content blocker for this page, then reload.
+          The human check didn't work. Turn off any content blocker for this page, then reload.
         </p>
       )}
     </>

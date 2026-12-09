@@ -72,7 +72,9 @@ export const getAdminIdea = createServerFn({ method: "GET" })
       listFeedback(env.DB, idea.id),
       listAllIdeas(env.DB),
     ]);
-    const targets = all.filter((other) => other.id !== idea.id && !other.mergedInto && !other.hidden).map(({ id, title }) => ({ id, title }));
+    const targets = all
+      .filter((other) => other.id !== idea.id && !other.mergedInto && !other.hidden && other.state.status !== "done")
+      .map(({ id, title }) => ({ id, title }));
     return { idea, comments, help, feedback, targets };
   });
 
@@ -131,6 +133,8 @@ export const mergeInto = createServerFn({ method: "POST" })
     if (source.mergedInto) return fail("This idea is already merged.");
     if (target.mergedInto) return fail("That idea was itself merged. Pick the one it was merged into.");
     if (target.hidden) return fail("That idea is hidden. Unhide it first, or pick another.");
+    // Joins can't be taken back from an idea that has happened.
+    if (target.state.status === "done") return fail("That idea has already happened. Pick one that's still open.");
     await mergeIdea(env.DB, source.id, target.id, Date.now());
     return ok(null);
   });
