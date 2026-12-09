@@ -28,7 +28,7 @@ export const getSignInOptions = createServerFn({ method: "GET" }).handler(() => 
 export const requestSignInLink = createServerFn({ method: "POST" })
   .validator(wire<{ email: string; turnstile: string; next: string }>())
   .handler(async ({ data }): Promise<Result<null>> => {
-    if (!isRecord(data)) return fail("Something went wrong. Try again.");
+    if (!isRecord(data)) return fail("Unable to send that. Reload the page and try again.");
     const email = parseEmail(data.email);
     if (!email.ok) return email;
     const ip = requestIp();
@@ -51,7 +51,7 @@ export const requestSignInLink = createServerFn({ method: "POST" })
     return sent ? ok(null) : fail("We couldn't send the email. Try again in a few minutes.");
   });
 
-const COOLDOWN = "This account was deleted less than a day ago. You can sign up again tomorrow.";
+const COOLDOWN = "This account was deleted in the last 24 hours. You can sign in again once 24 hours have passed.";
 
 export const confirmSignIn = createServerFn({ method: "POST" })
   .validator(wire<{ token: string }>())
@@ -97,7 +97,7 @@ export const saveAccount = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<null>> => {
     const user = await currentUser();
     if (!user) return fail("Sign in to do that.");
-    if (!isRecord(data)) return fail("Something went wrong. Try again.");
+    if (!isRecord(data)) return fail("Unable to save that. Reload the page and try again.");
     const name = parseName(data.name);
     if (!name.ok) return name;
     await saveAccountRow(env.DB, user.id, name.value, data.notify === true);

@@ -8,7 +8,7 @@ export function SoundToggle() {
       type="button"
       className="sound-toggle"
       aria-pressed={on}
-      aria-label={on ? "Sound on. Mute site sounds." : "Sound off. Turn site sounds on."}
+      aria-label="Site sounds"
       onClick={() => setSoundOn(!on)}
     >
       <svg viewBox="0 0 24 24" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true">

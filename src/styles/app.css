@@ -112,8 +112,21 @@ em {
 }
 
 :focus-visible {
-  outline: var(--line) solid var(--ink);
+  outline: var(--line) solid var(--focus, var(--ink));
   outline-offset: 3px;
+}
+/* An ink ring vanishes on ink: dark surfaces flip it to ivory. The credits
+   card mounts inside the terminal, so its ivory panel sets it back. */
+:is(.events-top, .credit-top, .fm-card, .term, .foot, .board-foot, .banner[data-status="done"]) {
+  --focus: var(--ivory);
+}
+.credit-panel {
+  --focus: var(--ink);
+}
+/* The header comes back on the way up and the tab bar sits over the bottom
+   edge: keep a focused control clear of both. */
+main :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-top: calc(var(--bar-h) + 8px);
 }
 
 ::selection {
@@ -156,7 +169,7 @@ em {
   font-family: var(--sans);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-decoration: none;
   box-shadow: var(--shadow);
   cursor: pointer;
@@ -166,13 +179,13 @@ em {
     box-shadow 120ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover {
+  .btn:not(:disabled):hover {
     translate: -2px -2px;
     box-shadow: 8px 8px 0 var(--ink);
   }
 }
 /* Press seats the button onto its shadow: travel equals the shadow offset. */
-.btn:active {
+.btn:not(:disabled):active {
   translate: 6px 6px;
   box-shadow: 0 0 0 var(--ink);
 }
@@ -182,7 +195,7 @@ em {
   box-shadow: 6px 6px 0 var(--clay-deep);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn-ink:hover {
+  .btn-ink:not(:disabled):hover {
     box-shadow: 8px 8px 0 var(--clay-deep);
   }
 }
@@ -191,7 +204,7 @@ em {
   font-size: 14px;
   box-shadow: 4px 4px 0 var(--clay-deep);
 }
-.btn-sm:active {
+.btn-sm:not(:disabled):active {
   translate: 4px 4px;
 }
 
@@ -332,16 +345,12 @@ em {
   .bar nav {
     display: none;
   }
-  .clock {
-    margin-left: auto;
-  }
 }
-@media (max-width: 400px) {
+/* Tablet widths: logo, four links, clock and Events don't fit one row, and
+   the bar can't wrap. The clock goes first; phones bring it back. */
+@media (min-width: 761px) and (max-width: 960px) {
   .clock {
     display: none;
-  }
-  .bar .btn {
-    margin-left: auto;
   }
 }
 
@@ -546,16 +555,15 @@ em {
   border: var(--line) solid var(--ink);
   background: var(--ivory);
   box-shadow: 10px 10px 0 var(--clay);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
 .credit-top {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
+  min-height: 48px;
   flex: none;
-  padding: 0 6px 0 16px;
+  padding: 8px 6px 8px 16px;
   background: var(--ink);
   color: var(--ivory);
   font-family: var(--mono);
@@ -567,11 +575,12 @@ em {
 .credit-event {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .credit-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -604,7 +613,8 @@ em {
 .credit-copy h2 {
   font-family: var(--serif);
   font-size: clamp(34px, 4.2vw, 60px);
-  line-height: 1;
+  line-height: 1.1;
+  text-wrap: balance;
   letter-spacing: -0.02em;
 }
 .credit-copy em {
@@ -719,8 +729,7 @@ em {
 .fold {
   display: flex;
   flex-direction: column;
-  height: calc(100svh - var(--bar-h) - env(safe-area-inset-top));
-  min-height: 480px;
+  min-height: max(480px, calc(100svh - var(--bar-h) - env(safe-area-inset-top)));
 }
 .hero {
   position: relative;
@@ -885,8 +894,8 @@ em {
 .fm-close {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 0;
   background: none;
   color: var(--ivory);
@@ -1504,11 +1513,15 @@ em {
     scale: 1.07 1.07;
   }
 }
-.program-name {
+.program-text {
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: 40px;
+  bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.program-name {
   font-family: var(--serif);
   font-optical-sizing: auto;
   font-size: clamp(30px, 3vw, 40px);
@@ -1516,15 +1529,11 @@ em {
   letter-spacing: -0.02em;
 }
 .program-tag {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--track);
-  color: var(--ivory);
+  color: var(--ink);
 }
 
 @media (min-width: 560px) {
@@ -1554,7 +1563,6 @@ em {
   font-size: clamp(13px, 1.35vw, 15px);
   line-height: 1.4;
   font-variant-ligatures: none;
-  font-feature-settings: "calt" 0;
 }
 .term-bar {
   display: grid;
@@ -1600,6 +1608,10 @@ em {
   scrollbar-width: thin;
   scrollbar-color: var(--tui-rule) transparent;
 }
+/* The scroller sits flush in the window: its ring goes inside the frame. */
+.term-body:focus-visible {
+  outline-offset: -4px;
+}
 .term pre {
   margin: 0;
   font: inherit;
@@ -1634,7 +1646,7 @@ em {
 }
 /* iOS zooms into any input under 16px; this one alone gets the floor. */
 @media (pointer: coarse) {
-  .term input {
+  .tui-line {
     font-size: max(16px, 1em);
   }
 }
@@ -1791,8 +1803,7 @@ em {
   color: var(--ivory);
 }
 .tui-footer,
-.tui-shortcuts,
-.tui-menu {
+.tui-shortcuts {
   padding-left: 2ch;
 }
 .tui-shortcuts {
@@ -1814,7 +1825,7 @@ em {
 }
 .tui-menu button {
   display: grid;
-  grid-template-columns: 16ch minmax(0, 1fr);
+  grid-template-columns: 18ch minmax(0, 1fr);
   width: 100%;
   padding: 0;
   border: 0;
@@ -1826,6 +1837,21 @@ em {
 }
 .tui-menu button[aria-selected="true"] {
   color: var(--clay);
+}
+.tui-menu button > :first-child::before {
+  content: "  ";
+  white-space: pre;
+}
+.tui-menu button[aria-selected="true"] > :first-child::before {
+  content: "❯ ";
+}
+@media (hover: hover) and (pointer: fine) {
+  .tui-menu button:hover {
+    color: var(--ivory);
+  }
+  .tui-menu button[aria-selected="true"]:hover {
+    color: var(--clay);
+  }
 }
 
 .t-clay {
@@ -2084,6 +2110,7 @@ em {
   height: 100%;
   width: auto;
   translate: 0 -50%;
+  max-width: 100%;
   background: var(--ivory);
   padding: 0 6px;
   animation: cruise 7s ease-in-out infinite alternate;
@@ -2379,7 +2406,7 @@ em {
     margin-left: auto;
   }
   .fold {
-    height: calc(100svh - var(--bar-h) - env(safe-area-inset-top) - var(--tab-h));
+    min-height: max(480px, calc(100svh - var(--bar-h) - env(safe-area-inset-top) - var(--tab-h)));
   }
   .peek {
     bottom: calc(var(--tab-h) - 14px);
@@ -2449,7 +2476,7 @@ em {
       scale 160ms var(--ease-out);
   }
   .tab:active {
-    scale: 0.88;
+    scale: 0.96;
   }
   a.tab:not(.btn):active {
     opacity: 1;
@@ -2459,14 +2486,8 @@ em {
   }
   .tab[aria-current] svg {
     color: var(--clay);
-    animation: tab-pop 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  @keyframes tab-pop {
-    from {
-      scale: 0.6;
-      translate: 0 4px;
-    }
-  }
+
   /* Events: the primary action, raised out of the bar like a key. */
   .tab-events {
     align-self: start;
@@ -2543,6 +2564,9 @@ em {
   }
   .events-panel,
   .sheet-panel {
+    max-height: calc(100svh - 40px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border: 0;
     border-top: var(--line) solid var(--ink);
     box-shadow: 0 -8px 0 var(--clay);
@@ -2708,7 +2732,7 @@ em {
     display: block;
   }
   .sticker-rail {
-    grid-auto-columns: min(44%, 220px);
+    grid-auto-columns: min(41%, 220px);
     gap: 22px;
     padding-block: 14px 26px;
   }
@@ -2956,7 +2980,7 @@ em {
     grid-row: 1;
     grid-column: 2;
   }
-  .foot > span {
+  .foot > :is(span, a) {
     grid-column: 1 / -1;
     padding-block: 12px;
     border-top: var(--line-thin) solid color-mix(in srgb, var(--ivory) 16%, transparent);
@@ -3047,7 +3071,7 @@ body:has(.board) {
 .board-nav a {
   padding: 12px 0;
   text-decoration: none;
-  background: linear-gradient(var(--clay), var(--clay)) left bottom 8px / 0 3px no-repeat;
+  background: linear-gradient(var(--ink), var(--ink)) left bottom 8px / 0 3px no-repeat;
   transition: background-size 200ms var(--ease-out);
 }
 .board-nav a[aria-current] {
@@ -3092,7 +3116,8 @@ body:has(.board) {
 .board-head h1,
 .idea-head h1 {
   font-family: var(--serif);
-  line-height: 1;
+  line-height: 1.1;
+  text-wrap: balance;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
@@ -3101,6 +3126,12 @@ body:has(.board) {
 }
 .board-head em {
   color: var(--clay-deep);
+}
+.board-lede,
+.idea-meta,
+.notice,
+.comment-by {
+  overflow-wrap: anywhere;
 }
 .board-lede {
   max-width: 56ch;
@@ -3188,7 +3219,8 @@ body:has(.board) {
   text-decoration: none;
 }
 .board-chips a[aria-current] {
-  background: var(--clay);
+  background: var(--ink);
+  color: var(--ivory);
 }
 .idea-list,
 .admin-list,
@@ -3233,7 +3265,7 @@ body:has(.board) {
   border-right: var(--line) solid var(--ink);
   background: var(--cream);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: var(--track);
@@ -3255,7 +3287,8 @@ body:has(.board) {
 .idea-card-title {
   font-size: 19px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .idea-card-date {
@@ -3277,7 +3310,7 @@ body:has(.board) {
   padding: 2px 8px;
   border: var(--line-thin) solid var(--ink);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--track);
@@ -3444,7 +3477,10 @@ body:has(.board) {
   font-size: clamp(34px, 6vw, 60px);
 }
 .prose {
+  max-width: 68ch;
+  line-height: 1.55;
   white-space: pre-wrap;
+  text-wrap-style: pretty;
   overflow-wrap: anywhere;
 }
 .idea-body {
@@ -3601,7 +3637,7 @@ body:has(.board) {
   font-size: 15px;
 }
 .comment[data-hidden] .prose {
-  opacity: 0.5;
+  color: var(--mute);
 }
 
 /* ---- admin ---- */
@@ -3651,6 +3687,16 @@ body:has(.board) {
   *::before,
   *::after {
     transition-property: opacity, color, background-color, border-color, display, overlay !important;
+  }
+  /* The save still takes the full hold, so the bar fills by fading in over it. */
+  .rail-sticker::after {
+    scale: 1 1;
+    opacity: 0;
+    transition-duration: 150ms;
+  }
+  .rail-sticker[data-holding]::after {
+    opacity: 1;
+    transition: opacity 500ms linear;
   }
   /* Section entrances (.rv) keep their own reduced fade, below. */
   *:not(.rv),

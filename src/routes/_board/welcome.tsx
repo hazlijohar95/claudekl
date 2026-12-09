@@ -4,6 +4,7 @@ import { ErrorNote } from "../../components/board/bits";
 import { useAction } from "../../components/board/useAction";
 import { getAccount, saveDisplayName } from "../../ideas/auth.functions";
 import { LIMITS, parseNext } from "../../ideas/domain";
+import { siteName } from "../../site";
 
 export const Route = createFileRoute("/_board/welcome")({
   validateSearch: (search): { next?: string } => ({ next: typeof search.next === "string" ? search.next : undefined }),
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_board/welcome")({
     if (context.viewer.name !== null) throw redirect({ href: parseNext(search.next) });
   },
   loader: () => getAccount(),
+  head: () => ({ meta: [{ title: `Welcome · Ideas · ${siteName}` }] }),
   component: Welcome,
 });
 

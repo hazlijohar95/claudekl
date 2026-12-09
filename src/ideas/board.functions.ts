@@ -90,7 +90,7 @@ export const postIdea = createServerFn({ method: "POST" })
 async function openIdea(raw: unknown): Promise<Result<IdeaDetail>> {
   const id = parseIdeaId(isRecord(raw) ? raw.id : null);
   const idea = id ? await getIdea(env.DB, id) : null;
-  if (!idea || idea.hidden) return fail("This idea isn't available any more.");
+  if (!idea || idea.hidden) return fail("This idea was hidden or removed. Go back to all ideas to find another.");
   if (idea.mergedInto) return fail("This idea was merged into another one. Open that one instead.");
   return ok(idea);
 }
@@ -102,7 +102,7 @@ export const setJoined = createServerFn({ method: "POST" })
     if (!member.ok) return member;
     const idea = await openIdea(data);
     if (!idea.ok) return idea;
-    if (idea.value.state.status === "done") return fail("This has already happened.");
+    if (idea.value.state.status === "done") return fail("This idea has already happened. Reload the page to give feedback instead.");
     await setVote(env.DB, idea.value.id, member.value.id, isRecord(data) && data.joined === true);
     return ok(null);
   });
@@ -114,7 +114,7 @@ export const offerHelp = createServerFn({ method: "POST" })
     if (!member.ok) return member;
     const idea = await openIdea(data);
     if (!idea.ok) return idea;
-    if (idea.value.state.status === "done") return fail("This has already happened.");
+    if (idea.value.state.status === "done") return fail("This idea has already happened. Reload the page to give feedback instead.");
     const offer = parseHelpOffer(data);
     if (!offer.ok) return offer;
     await setHelpOffer(env.DB, idea.value.id, member.value.id, offer.value, Date.now());

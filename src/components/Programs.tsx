@@ -45,8 +45,10 @@ export function Programs() {
                       ↻
                     </span>
                     <img src={p.icon} alt="" className="program-icon" width="300" height="290" loading="lazy" />
-                    <span className="program-name">{p.name}</span>
-                    <span className="program-tag">{p.tagline}</span>
+                    <span className="program-text">
+                      <span className="program-name">{p.name}</span>
+                      <span className="program-tag">{p.tagline}</span>
+                    </span>
                   </span>
                   <span className="program-face program-back">
                     {near && (

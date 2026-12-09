@@ -25,7 +25,7 @@ export function useAction<Arg, Value>(action: (arg: Arg) => Promise<Result<Value
       await after?.(result.value, arg);
       await router.invalidate();
     } catch {
-      setError("Something went wrong. Check your connection and try again.");
+      setError("Unable to reach the server. Check your connection and try again.");
     } finally {
       setPending(false);
     }

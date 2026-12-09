@@ -87,7 +87,7 @@ export const saveIdea = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<null>> => {
     await requireAdmin();
     const idea = await ideaFor(data);
-    if (!isRecord(data)) return fail("Something went wrong. Try again.");
+    if (!isRecord(data)) return fail("Unable to save that. Reload the page and try again.");
     if (idea.mergedInto) return fail("This idea was merged. Change the idea it was merged into instead.");
     const next = parseStatusData(data.state);
     if (!next.ok) return next;
@@ -96,7 +96,7 @@ export const saveIdea = createServerFn({ method: "POST" })
 
     const from = idea.state.status;
     const move = planMove(from, next.value.status);
-    if (move.kind === "forbidden") return fail(`An idea can't go from ${STATUSES[from].label} to ${STATUSES[next.value.status].label}.`);
+    if (move.kind === "forbidden") return fail(`An idea can't go from ${STATUSES[from].label} to ${STATUSES[next.value.status].label}. Pick one of the statuses in the list.`);
     if (STATUSES[next.value.status].requiresReply && !reply.value) {
       return fail(`Write the official reply first. Members should know why this is "${STATUSES[next.value.status].label}".`);
     }
@@ -130,9 +130,9 @@ export const mergeInto = createServerFn({ method: "POST" })
     const target = targetId ? await getIdea(env.DB, targetId) : null;
     if (!target) return fail("Pick the idea to merge into.");
     if (target.id === source.id) return fail("An idea can't be merged into itself.");
-    if (source.mergedInto) return fail("This idea is already merged.");
+    if (source.mergedInto) return fail("This idea is already merged. Reload the page to see where it went.");
     if (target.mergedInto) return fail("That idea was itself merged. Pick the one it was merged into.");
-    if (target.hidden) return fail("That idea is hidden. Unhide it first, or pick another.");
+    if (target.hidden) return fail("That idea is hidden. Show it first, or pick another.");
     // Joins can't be taken back from an idea that has happened.
     if (target.state.status === "done") return fail("That idea has already happened. Pick one that's still open.");
     await mergeIdea(env.DB, source.id, target.id, Date.now());
@@ -144,7 +144,7 @@ export const hideComment = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<null>> => {
     await requireAdmin();
     const id = parseCommentId(isRecord(data) ? data.commentId : null);
-    if (!id) return fail("Something went wrong. Try again.");
+    if (!id) return fail("Unable to save that. Reload the page and try again.");
     await setCommentHidden(env.DB, id, isRecord(data) && data.hidden === true);
     return ok(null);
   });

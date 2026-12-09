@@ -4,6 +4,7 @@ import { ErrorNote } from "../../components/board/bits";
 import { useAction } from "../../components/board/useAction";
 import { deleteAccount, getAccount, saveAccount, signOut } from "../../ideas/auth.functions";
 import { DELETED_MEMBER, LIMITS } from "../../ideas/domain";
+import { siteName } from "../../site";
 
 export const Route = createFileRoute("/_board/account")({
   loader: async ({ location }) => {
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/_board/account")({
     if (!account) throw redirect({ to: "/signin", search: { next: location.href } });
     return account;
   },
-  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: `Account · Ideas · ${siteName}` }, { name: "robots", content: "noindex" }] }),
   component: AccountPage,
 });
 
@@ -71,11 +72,9 @@ function AccountPage() {
           <button type="submit" className="btn btn-ink" disabled={save.pending}>
             {save.pending ? "Saving…" : "Save"}
           </button>
-          {saved && !save.pending && (
-            <span className="form-saved" role="status">
-              Saved.
-            </span>
-          )}
+          <span className="form-saved" role="status">
+            {saved && !save.pending ? "Saved." : ""}
+          </span>
         </div>
       </form>
 
@@ -89,15 +88,16 @@ function AccountPage() {
       <section className="account-zone">
         <h2>Delete your account</h2>
         <p>
-          This removes your account, your email, and everything you joined, offered or rated. Ideas and comments you wrote stay on the board,
-          shown as from a “{DELETED_MEMBER}”.
+          This permanently deletes your account, your email, and everything you joined, offered or rated. You can't undo this, and you
+          can't sign in again with this email or GitHub account for 24 hours. Ideas and comments you wrote stay on the board, shown as from
+          a “{DELETED_MEMBER}”.
         </p>
         {confirming ? (
           <div className="form-row">
             <button type="button" className="btn btn-sm btn-danger" disabled={remove.pending} onClick={() => void remove.run(undefined)}>
-              {remove.pending ? "Deleting…" : "Yes, delete my account"}
+              {remove.pending ? "Deleting…" : "Delete my account"}
             </button>
-            <button type="button" className="btn btn-sm" onClick={() => setConfirming(false)}>
+            <button type="button" className="btn btn-sm" autoFocus onClick={() => setConfirming(false)}>
               Cancel
             </button>
           </div>

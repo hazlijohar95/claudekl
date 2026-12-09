@@ -121,7 +121,7 @@ export function isRecord(raw: unknown): raw is Record<string, unknown> {
 
 /** Trimmed text within a length. `lines: false` also folds line breaks, for anything that ends up in an email subject. */
 function text(raw: unknown, what: string, max: number, opts: { optional?: boolean; lines?: boolean } = {}): Result<string> {
-  if (typeof raw !== "string") return fail(`${what} is missing.`);
+  if (typeof raw !== "string") return fail(`${what} is missing. Add it and try again.`);
   const value = (opts.lines === false ? raw.replace(/\s+/g, " ") : raw.replace(/\r\n?/g, "\n")).trim();
   if (!value && !opts.optional) return fail(`${what} can't be empty.`);
   if (value.length > max) return fail(`${what} is too long (${max} characters at most).`);
@@ -162,13 +162,13 @@ export function parseEmail(raw: unknown): Result<string> {
   const value = text(raw, "Your email", LIMITS.email, { lines: false });
   if (!value.ok) return value;
   const email = value.value.toLowerCase();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? ok(email) : fail("That doesn't look like an email address.");
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? ok(email) : fail("Enter an email address like you@example.com.");
 }
 
 export type NewIdea = { title: string; body: string; category: Category };
 
 export function parseNewIdea(raw: unknown): Result<NewIdea> {
-  if (!isRecord(raw)) return fail("Something went wrong. Try again.");
+  if (!isRecord(raw)) return fail("Unable to save that. Reload the page and try again.");
   const title = text(raw.title, "The title", LIMITS.title, { lines: false });
   if (!title.ok) return title;
   const body = text(raw.body, "The description", LIMITS.body);
@@ -181,7 +181,7 @@ export function parseNewIdea(raw: unknown): Result<NewIdea> {
 export type HelpOffer = { kinds: HelpKind[]; note: string };
 
 export function parseHelpOffer(raw: unknown): Result<HelpOffer> {
-  if (!isRecord(raw) || !Array.isArray(raw.kinds)) return fail("Something went wrong. Try again.");
+  if (!isRecord(raw) || !Array.isArray(raw.kinds)) return fail("Unable to save that. Reload the page and try again.");
   const sent: unknown[] = raw.kinds;
   const kinds = HELP_KEYS.filter((k) => sent.includes(k));
   const note = text(raw.note ?? "", "Your note", LIMITS.note, { optional: true });
@@ -192,7 +192,7 @@ export function parseHelpOffer(raw: unknown): Result<HelpOffer> {
 export type Feedback = { rating: number; body: string };
 
 export function parseFeedback(raw: unknown): Result<Feedback> {
-  if (!isRecord(raw)) return fail("Something went wrong. Try again.");
+  if (!isRecord(raw)) return fail("Unable to save that. Reload the page and try again.");
   const rating = raw.rating;
   if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5) return fail("Pick a rating from 1 to 5.");
   const body = text(raw.body ?? "", "Your feedback", LIMITS.feedback, { optional: true });
@@ -204,7 +204,7 @@ export function parseFeedback(raw: unknown): Result<Feedback> {
 export type StatusDraft = { status: IdeaStatus; eventDate: string; eventUrl: string; recapUrl: string };
 
 export function parseStatusData(raw: unknown): Result<StatusData> {
-  if (!isRecord(raw)) return fail("Something went wrong. Try again.");
+  if (!isRecord(raw)) return fail("Unable to save that. Reload the page and try again.");
   const status = asStatus(raw.status);
   if (!status) return fail("Pick a status.");
   if (status === "new" || status === "not_now") return ok({ status });

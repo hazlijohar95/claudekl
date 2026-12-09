@@ -111,7 +111,7 @@ function runClaude(raw: string, hooks: Hooks & { onCredit: () => void }): { out:
         <>
           <div>
             <a href="/ideas">Share an idea</a>{" "}
-            <span className="t-dim">events, content, anything. Everyone can vote.</span>
+            <span className="t-dim">events, content, anything. Join the ones you'd turn up for.</span>
           </div>
           <div>
             <a href={repo.contributing}>Help build this site</a>{" "}
@@ -167,7 +167,7 @@ function runClaude(raw: string, hooks: Hooks & { onCredit: () => void }): { out:
     case "sudo rm -rf /":
       return result(<span className="t-clay">Nice try.</span>);
     default:
-      if (slash) return result(<span className="t-dim">Unknown slash command: {cmd}</span>);
+      if (slash) return result(<span className="t-dim">Unknown slash command: /{cmd}. Type /help for all commands.</span>);
       return {
         out: (
           <span>
@@ -215,7 +215,12 @@ function runShell(raw: string): ReactNode | "clear" | "launch" {
           </>
         );
       }
-      return `zsh: command not found: ${word}`;
+      return (
+        <>
+          <div>zsh: command not found: {word}</div>
+          <Hint />
+        </>
+      );
   }
 }
 
@@ -513,6 +518,11 @@ export function Terminal(hooks: Hooks) {
           }}
           onSelect={syncCaret}
           onKeyDown={onKeyDown}
+          role={mode === "claude" ? "combobox" : undefined}
+          aria-expanded={mode === "claude" ? menuOpen : undefined}
+          aria-controls={menuOpen ? "term-menu" : undefined}
+          aria-autocomplete={mode === "claude" ? "list" : undefined}
+          aria-activedescendant={menuOpen ? `term-opt-${Math.min(sel, matches.length - 1)}` : undefined}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
@@ -541,6 +551,10 @@ export function Terminal(hooks: Hooks) {
       <div
         className="term-body"
         ref={scrollRef}
+        // Focusable so keyboard users can scroll back: ↑↓ in the prompt belong to history.
+        tabIndex={0}
+        role="region"
+        aria-label="Terminal output"
         onClick={() => {
           if (!window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true });
         }}
@@ -596,11 +610,13 @@ export function Terminal(hooks: Hooks) {
               {input}
             </div>
             {menuOpen ? (
-              <div className="tui-menu" role="listbox" aria-label="Commands">
+              <div className="tui-menu" id="term-menu" role="listbox" aria-label="Commands">
                 {matches.map((c, i) => (
                   <button
                     key={c.name}
+                    id={`term-opt-${i}`}
                     type="button"
+                    tabIndex={-1}
                     role="option"
                     aria-selected={i === sel}
                     onMouseEnter={() => setSel(i)}

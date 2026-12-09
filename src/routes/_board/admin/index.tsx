@@ -2,10 +2,11 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { StatusBadge, plural } from "../../../components/board/bits";
 import { getAdminBoard } from "../../../ideas/admin.functions";
 import { CATEGORIES, DELETED_MEMBER, formatDay } from "../../../ideas/domain";
+import { siteName } from "../../../site";
 
 export const Route = createFileRoute("/_board/admin/")({
   loader: () => getAdminBoard(),
-  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: `Admin · Ideas · ${siteName}` }, { name: "robots", content: "noindex" }] }),
   component: AdminBoard,
 });
 

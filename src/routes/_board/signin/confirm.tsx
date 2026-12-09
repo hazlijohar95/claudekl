@@ -4,10 +4,11 @@ import { ErrorNote } from "../../../components/board/bits";
 import { useAction } from "../../../components/board/useAction";
 import { confirmSignIn } from "../../../ideas/auth.functions";
 import { parseNext } from "../../../ideas/domain";
+import { siteName } from "../../../site";
 
 export const Route = createFileRoute("/_board/signin/confirm")({
   validateSearch: (search): { next?: string } => ({ next: typeof search.next === "string" ? search.next : undefined }),
-  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: `Check your email · Ideas · ${siteName}` }, { name: "robots", content: "noindex" }] }),
   component: Confirm,
 });
 

@@ -5,10 +5,11 @@ import { ErrorNote } from "../../../components/board/bits";
 import { useAction } from "../../../components/board/useAction";
 import { getSignInOptions, requestSignInLink } from "../../../ideas/auth.functions";
 import { LIMITS, parseNext } from "../../../ideas/domain";
+import { siteName } from "../../../site";
 
 const PROBLEMS: Record<string, string> = {
   github: "GitHub sign-in didn't finish. Try again, or use your email.",
-  cooldown: "This account was deleted less than a day ago. You can sign up again tomorrow.",
+  cooldown: "This account was deleted in the last 24 hours. You can sign in again once 24 hours have passed.",
 };
 
 export const Route = createFileRoute("/_board/signin/")({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_board/signin/")({
     if (context.viewer) throw redirect({ href: parseNext(search.next) });
   },
   loader: () => getSignInOptions(),
+  head: () => ({ meta: [{ title: `Sign in · Ideas · ${siteName}` }] }),
   component: SignIn,
 });
 

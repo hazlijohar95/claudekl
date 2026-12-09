@@ -19,7 +19,7 @@ import { siteName } from "../../../site";
 
 export const Route = createFileRoute("/_board/ideas/$id")({
   loader: ({ params }) => getIdeaPage({ data: { id: params.id } }),
-  head: ({ loaderData }) => ({ meta: loaderData ? [{ title: `${loaderData.idea.title} · ${siteName}` }] : [] }),
+  head: ({ loaderData }) => ({ meta: loaderData ? [{ title: `${loaderData.idea.title} · Ideas · ${siteName}` }] : [] }),
   component: IdeaView,
 });
 
@@ -170,7 +170,7 @@ function JoinBar({ id, joins, joined, open, signedIn }: { id: IdeaId; joins: num
         ) : (
           <SignInLink className="btn btn-ink">I'd join</SignInLink>
         ))}
-      {open && <p className="join-note">{joined ? "We'll email you if this gets a date." : "Tap if you'd turn up. It tells the organiser what to run."}</p>}
+      {open && <p className="join-note">{joined ? "If this gets a date, we'll email you, unless updates are off in Account." : "Tap if you'd turn up. It tells the organiser what to run."}</p>}
       <ErrorNote error={join.error} />
     </section>
   );
@@ -234,11 +234,9 @@ function HelpSection({ id, counts, mine }: { id: IdeaId; counts: Record<HelpKind
             <button type="submit" className="btn btn-sm" disabled={offer.pending}>
               {offer.pending ? "Saving…" : "Save my offer"}
             </button>
-            {saved && !offer.pending && (
-              <span className="form-saved" role="status">
-                {kinds.length ? "Saved. Thank you!" : "Offer removed."}
-              </span>
-            )}
+            <span className="form-saved" role="status">
+              {saved && !offer.pending ? (kinds.length ? "Saved. Thank you!" : "Offer removed.") : ""}
+            </span>
           </form>
         </details>
       ) : (
@@ -290,11 +288,9 @@ function FeedbackSection({ id, mine }: { id: IdeaId; mine: IdeaPage["mine"] }) {
           <button type="submit" className="btn btn-sm" disabled={send.pending}>
             {send.pending ? "Sending…" : mine.feedback ? "Update feedback" : "Send feedback"}
           </button>
-          {sent && !send.pending && (
-            <span className="form-saved" role="status">
-              Sent. Thank you!
-            </span>
-          )}
+          <span className="form-saved" role="status">
+            {sent && !send.pending ? "Sent. Thank you!" : ""}
+          </span>
         </form>
       ) : (
         <SignInLink className="btn btn-sm">Sign in to give feedback</SignInLink>
@@ -305,15 +301,20 @@ function FeedbackSection({ id, mine }: { id: IdeaId; mine: IdeaPage["mine"] }) {
 
 function CommentForm({ id }: { id: IdeaId }) {
   const [body, setBody] = useState("");
+  const [posted, setPosted] = useState(false);
   const post = useAction(
     (data: { id: IdeaId; body: string }) => postComment({ data }),
-    () => setBody(""),
+    () => {
+      setBody("");
+      setPosted(true);
+    },
   );
   return (
     <form
       className="comment-form"
       onSubmit={(e) => {
         e.preventDefault();
+        setPosted(false);
         void post.run({ id, body });
       }}
     >
@@ -325,6 +326,9 @@ function CommentForm({ id }: { id: IdeaId }) {
       <button type="submit" className="btn btn-sm" disabled={post.pending}>
         {post.pending ? "Posting…" : "Post comment"}
       </button>
+      <span className="form-saved" role="status">
+        {posted && !post.pending ? "Comment posted." : ""}
+      </span>
     </form>
   );
 }

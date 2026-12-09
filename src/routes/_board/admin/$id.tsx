@@ -18,10 +18,11 @@ import {
   planMove,
   statusChoices,
 } from "../../../ideas/domain";
+import { siteName } from "../../../site";
 
 export const Route = createFileRoute("/_board/admin/$id")({
   loader: ({ params }) => getAdminIdea({ data: { id: params.id } }),
-  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: `Edit idea · Ideas · ${siteName}` }, { name: "robots", content: "noindex" }] }),
   component: AdminIdeaPage,
 });
 
@@ -134,8 +135,8 @@ function AdminIdeaPage() {
 }
 
 const EMAIL_NOTE: Record<VoterEmail, string> = {
-  planned: "Saving emails everyone who joined: it's happening, with the date and link.",
-  done: "Saving emails everyone who joined, asking for feedback.",
+  planned: "Saving will email everyone who joined: it's happening, with the date and link.",
+  done: "Saving will email everyone who joined to ask for feedback.",
 };
 
 /** Status, its details and the official reply, saved together. */
@@ -212,11 +213,9 @@ function StatusForm({ idea }: { idea: AdminIdea["idea"] }) {
         <button type="submit" className="btn btn-ink" disabled={save.pending}>
           {save.pending ? "Saving…" : "Save"}
         </button>
-        {saved && !save.pending && (
-          <span className="form-saved" role="status">
-            Saved.
-          </span>
-        )}
+        <span className="form-saved" role="status">
+          {saved && !save.pending ? "Saved." : ""}
+        </span>
       </div>
     </form>
   );
@@ -227,7 +226,7 @@ function HideIdea({ id, hidden }: { id: IdeaId; hidden: boolean }) {
   return (
     <>
       <button type="button" className="btn btn-sm" disabled={toggle.pending} onClick={() => void toggle.run(!hidden)}>
-        {hidden ? "Show it again" : "Hide this idea"}
+        {hidden ? "Show idea" : "Hide idea"}
       </button>
       <ErrorNote error={toggle.error} />
     </>
@@ -243,11 +242,11 @@ function MergeForm({ id, targets }: { id: IdeaId; targets: AdminIdea["targets"] 
       className="admin-block board-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (target) void merge.run(target.id);
+        if (target && window.confirm(`Merge into #${target.id} ${target.title}? You can't undo a merge.`)) void merge.run(target.id);
       }}
     >
       <h2>Merge into another idea</h2>
-      <p>For duplicates. Joins and help offers move to the other idea (nobody is counted twice) and this page points there. It can't be undone here.</p>
+      <p>For duplicates. Joins and help offers move to the other idea (nobody is counted twice) and this page points there. You can't undo a merge.</p>
       <label className="field">
         <span className="field-label">Merge into</span>
         <select value={into} onChange={(e) => setInto(e.target.value)} required>
@@ -260,8 +259,8 @@ function MergeForm({ id, targets }: { id: IdeaId; targets: AdminIdea["targets"] 
         </select>
       </label>
       <ErrorNote error={merge.error} />
-      <button type="submit" className="btn btn-sm" disabled={merge.pending || !target}>
-        {merge.pending ? "Merging…" : "Merge"}
+      <button type="submit" className="btn btn-sm btn-danger" disabled={merge.pending || !target}>
+        {merge.pending ? "Merging…" : target ? `Merge into #${target.id}` : "Merge"}
       </button>
     </form>
   );

@@ -4,11 +4,13 @@ import { ErrorNote } from "../../../components/board/bits";
 import { useAction } from "../../../components/board/useAction";
 import { postIdea } from "../../../ideas/board.functions";
 import { CATEGORIES, CATEGORY_KEYS, type Category, LIMITS } from "../../../ideas/domain";
+import { siteName } from "../../../site";
 
 export const Route = createFileRoute("/_board/ideas/new")({
   beforeLoad: ({ context, location }) => {
     if (!context.viewer) throw redirect({ to: "/signin", search: { next: location.href } });
   },
+  head: () => ({ meta: [{ title: `New idea · Ideas · ${siteName}` }] }),
   component: NewIdea,
 });
 

@@ -23,8 +23,8 @@ export const Route = createFileRoute("/_board/ideas/")({
 const EMPTY: Record<BoardView, string> = {
   open: "No open ideas yet. Yours could be the first.",
   planned: "Nothing is planned yet. Join an idea to help it get there.",
-  done: "Nothing has happened yet.",
-  not_now: "Nothing here.",
+  done: "Nothing has happened yet. Join an open idea to help one get there.",
+  not_now: "No ideas are parked as Not now.",
 };
 
 function Board() {
@@ -92,11 +92,22 @@ function Board() {
         </ul>
       ) : (
         <p className="board-empty">
-          {EMPTY[view]}
-          {view === "open" && !category && (
-            <Link to="/ideas" search={{ view: "done" }}>
-              See what already happened <span aria-hidden="true">→</span>
-            </Link>
+          {category ? (
+            <>
+              No {CATEGORIES[category].label.toLowerCase()} ideas here.{" "}
+              <Link to="/ideas" search={{ view: view === "open" ? undefined : view, category: undefined }} resetScroll={false}>
+                Show all categories
+              </Link>
+            </>
+          ) : (
+            <>
+              {EMPTY[view]}
+              {view === "open" && (
+                <Link to="/ideas" search={{ view: "done" }}>
+                  See what already happened <span aria-hidden="true">→</span>
+                </Link>
+              )}
+            </>
           )}
         </p>
       )}
